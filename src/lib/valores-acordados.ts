@@ -1,7 +1,7 @@
 /**
  * Valores acordados con las aseguradoras (Configuración → Seguros): el
- * presupuesto propone el valor unitario de Pintura (por paño) y de Chapa (por
- * día) cuando paga una de esas compañías, sea la del cliente (con todo
+ * presupuesto propone el valor unitario de Pintura (por paño), Chapa (por
+ * día) y Mecánica (por hora) cuando paga una de esas compañías, sea la del cliente (con todo
  * riesgo) o la del tercero. En la aseguradora se cargan finales, con IVA; el
  * valor unitario del presupuesto va sin IVA.
  */
@@ -10,6 +10,7 @@ export type AseguradoraConValores = {
   name: string;
   paintPanelPrice?: number | string | null;
   sheetDayPrice?: number | string | null;
+  mechanicHourPrice?: number | string | null;
 };
 
 export type ValorAcordado = { final: number; unitario: number };
@@ -18,6 +19,7 @@ export type ValoresAcordados = {
   aseguradora: string;
   PINTURA?: ValorAcordado;
   CHAPA?: ValorAcordado;
+  MECANICA?: ValorAcordado;
 };
 
 const comparable = (s: string) =>
@@ -79,8 +81,9 @@ export function valoresAcordados(
       aseguradora: a.name,
       PINTURA: valor(a.paintPanelPrice),
       CHAPA: valor(a.sheetDayPrice),
+      MECANICA: valor(a.mechanicHourPrice),
     };
-    return r.PINTURA || r.CHAPA ? r : null;
+    return r.PINTURA || r.CHAPA || r.MECANICA ? r : null;
   };
   // El seguro del cliente paga solo con todo riesgo; el del tercero, siempre.
   const propio =

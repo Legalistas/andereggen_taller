@@ -95,7 +95,7 @@ type ConceptDraft = {
   unitValue: string;
   fixedAmount: string;
   fixedDescription: string;
-  /** Solo aplica a type === "UNIDADES" (CHAPA / PINTURA). Cuando está en
+  /** Solo aplica a type === "UNIDADES" (CHAPA / PINTURA / MECANICA). Cuando está en
    *  true el usuario carga el total directamente en `fixedAmount` y se
    *  ignoran units/unitValue (caso "importe directo" sin desglose). */
   flatAmount: boolean;
@@ -133,7 +133,7 @@ type LeadInfo = {
   insuranceResponsibility?: string | null;
 };
 
-/** Seguros del vehículo, para los valores acordados de Chapa y Pintura. */
+/** Seguros del vehículo, para los valores acordados de Chapa, Pintura y Mecánica. */
 type SeguroVehiculo = {
   seguro: string | null;
   cobertura: string | null;
@@ -183,7 +183,7 @@ function num(s: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Valor acordado con la aseguradora para un concepto de Chapa o Pintura por unidades. */
+/** Valor acordado con la aseguradora para un concepto de Chapa, Pintura o Mecánica por unidades. */
 function valorAcordadoDe(
   acordados: ValoresAcordados | null,
   c: Pick<ConceptDraft, "category" | "type" | "flatAmount">,
@@ -191,6 +191,7 @@ function valorAcordadoDe(
   if (!acordados || c.type !== "UNIDADES" || c.flatAmount) return undefined;
   if (c.category === "PINTURA") return acordados.PINTURA;
   if (c.category === "CHAPA") return acordados.CHAPA;
+  if (c.category === "MECANICA") return acordados.MECANICA;
   return undefined;
 }
 
@@ -319,7 +320,7 @@ export default function BudgetModal({
   }, [open]);
 
   // Presupuesto nuevo que paga una aseguradora con valores acordados (la del
-  // cliente con todo riesgo o la del tercero): Chapa y Pintura arrancan con esos valores (sin IVA) y Alfredo
+  // cliente con todo riesgo o la del tercero): Chapa, Pintura y Mecánica arrancan con esos valores (sin IVA) y Alfredo
   // solo carga las unidades. Nunca pisa un valor ya escrito.
   useEffect(() => {
     if (!acordados || isEditing) return;

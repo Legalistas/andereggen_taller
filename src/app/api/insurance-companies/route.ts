@@ -45,6 +45,7 @@ export async function POST(request: Request) {
     isActive,
     paintPanelPrice,
     sheetDayPrice,
+    mechanicHourPrice,
   } = body as Record<string, unknown>;
   if (!name || typeof name !== "string") {
     return NextResponse.json(
@@ -52,7 +53,11 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const precios = leerPreciosAcordados({ paintPanelPrice, sheetDayPrice });
+  const precios = leerPreciosAcordados({
+    paintPanelPrice,
+    sheetDayPrice,
+    mechanicHourPrice,
+  });
   if ("error" in precios) {
     return NextResponse.json({ error: precios.error }, { status: 400 });
   }

@@ -45,8 +45,13 @@ export async function PATCH(request: Request, ctx: RouteContext) {
     isActive,
     paintPanelPrice,
     sheetDayPrice,
+    mechanicHourPrice,
   } = body as Record<string, unknown>;
-  const precios = leerPreciosAcordados({ paintPanelPrice, sheetDayPrice });
+  const precios = leerPreciosAcordados({
+    paintPanelPrice,
+    sheetDayPrice,
+    mechanicHourPrice,
+  });
   if ("error" in precios) {
     return NextResponse.json({ error: precios.error }, { status: 400 });
   }

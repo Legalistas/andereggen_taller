@@ -41,7 +41,7 @@ export const CATEGORIES: CategoryDef[] = [
   { key: "DESABOLLAR", label: "Desabollar", type: "DESCRIPTIVO" },
   { key: "DIFUMINAR", label: "Difuminar", type: "DESCRIPTIVO" },
 
-  // --- Por unidades (chapa / pintura) ---
+  // --- Por unidades (chapa / pintura / mecánica) ---
   {
     key: "CHAPA",
     label: "Chapa (incluye armado)",
@@ -54,14 +54,15 @@ export const CATEGORIES: CategoryDef[] = [
     type: "UNIDADES",
     hint: "Unidades × valor",
   },
-
-  // --- Importe fijo ---
+  // Antes era importe fijo: los presupuestos viejos guardan su tipo y no cambian.
   {
     key: "MECANICA",
     label: "Mecánica",
-    type: "FIJO",
-    fixedLabel: "Importe mecánica",
+    type: "UNIDADES",
+    hint: "Horas × valor hora",
   },
+
+  // --- Importe fijo ---
   { key: "ALINEACION_BALANCEO", label: "Alineación – Balanceo", type: "FIJO" },
   { key: "AIRE_ACONDICIONADO", label: "Aire acondicionado", type: "FIJO" },
   { key: "AIRBAGS", label: "Airbags (montaje y reseteo)", type: "FIJO" },

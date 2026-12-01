@@ -53,6 +53,7 @@ type Company = {
   isActive: boolean;
   paintPanelPrice: string | number | null;
   sheetDayPrice: string | number | null;
+  mechanicHourPrice: string | number | null;
   createdAt: string;
 };
 
@@ -71,6 +72,7 @@ export default function InsurancesTab() {
     isActive: true,
     paintPanelPrice: "",
     sheetDayPrice: "",
+    mechanicHourPrice: "",
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,6 +106,7 @@ export default function InsurancesTab() {
       isActive: true,
       paintPanelPrice: "",
       sheetDayPrice: "",
+      mechanicHourPrice: "",
     });
     setError(null);
     setFormOpen(true);
@@ -122,6 +125,8 @@ export default function InsurancesTab() {
         c.paintPanelPrice === null ? "" : String(Number(c.paintPanelPrice)),
       sheetDayPrice:
         c.sheetDayPrice === null ? "" : String(Number(c.sheetDayPrice)),
+      mechanicHourPrice:
+        c.mechanicHourPrice === null ? "" : String(Number(c.mechanicHourPrice)),
     });
     setError(null);
     setFormOpen(true);
@@ -150,6 +155,7 @@ export default function InsurancesTab() {
           isActive: form.isActive,
           paintPanelPrice: form.paintPanelPrice || null,
           sheetDayPrice: form.sheetDayPrice || null,
+          mechanicHourPrice: form.mechanicHourPrice || null,
         }),
       });
       const body = await res.json().catch(() => ({}));
@@ -234,13 +240,15 @@ export default function InsurancesTab() {
                     {c.contactName}
                   </div>
                 )}
-                {(c.paintPanelPrice || c.sheetDayPrice) && (
+                {(c.paintPanelPrice || c.sheetDayPrice || c.mechanicHourPrice) && (
                   <div className="text-xs text-muted-foreground tabular-nums">
                     {[
                       c.paintPanelPrice &&
                         `Paño ${ARS.format(Number(c.paintPanelPrice))}`,
                       c.sheetDayPrice &&
                         `Día de chapa ${ARS.format(Number(c.sheetDayPrice))}`,
+                      c.mechanicHourPrice &&
+                        `Hora de mecánica ${ARS.format(Number(c.mechanicHourPrice))}`,
                     ]
                       .filter(Boolean)
                       .join(" · ")}{" "}
@@ -379,8 +387,9 @@ export default function InsurancesTab() {
               </p>
               <p className="text-[11px] text-muted-foreground">
                 Finales, con IVA. Si el cliente tiene todo riesgo con esta
-                aseguradora, el presupuesto los propone en Pintura y Chapa (se
-                pueden cambiar en cada presupuesto). Vacío: no se propone nada.
+                aseguradora, el presupuesto los propone en Pintura, Chapa y
+                Mecánica (se pueden cambiar en cada presupuesto). Vacío: no se
+                propone nada.
               </p>
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="grid gap-1.5">
@@ -420,6 +429,27 @@ export default function InsurancesTab() {
                       setForm((f) => ({ ...f, sheetDayPrice: e.target.value }))
                     }
                     placeholder="Ej: 280000"
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="insMechanic" className="text-xs">
+                    Hora de mecánica
+                  </Label>
+                  <Input
+                    id="insMechanic"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="0.01"
+                    value={form.mechanicHourPrice}
+                    onWheel={(e) => e.currentTarget.blur()}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        mechanicHourPrice: e.target.value,
+                      }))
+                    }
+                    placeholder="Ej: 60000"
                   />
                 </div>
               </div>

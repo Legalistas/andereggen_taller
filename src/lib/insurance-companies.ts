@@ -1,19 +1,16 @@
 /**
  * Valores acordados de una aseguradora que llegan en el body (ver
- * `InsuranceCompany.paintPanelPrice` / `sheetDayPrice`): número ≥ 0, o
- * null / "" para sacarlo. Los que no vienen no se tocan.
+ * `InsuranceCompany.paintPanelPrice` / `sheetDayPrice` / `mechanicHourPrice`):
+ * número ≥ 0, o null / "" para sacarlo. Los que no vienen no se tocan.
  */
-export function leerPreciosAcordados(body: {
-  paintPanelPrice: unknown;
-  sheetDayPrice: unknown;
-}):
-  | { data: { paintPanelPrice?: number | null; sheetDayPrice?: number | null } }
-  | { error: string } {
-  const data: {
-    paintPanelPrice?: number | null;
-    sheetDayPrice?: number | null;
-  } = {};
-  for (const campo of ["paintPanelPrice", "sheetDayPrice"] as const) {
+const CAMPOS = ["paintPanelPrice", "sheetDayPrice", "mechanicHourPrice"] as const;
+type Campo = (typeof CAMPOS)[number];
+
+export function leerPreciosAcordados(
+  body: Record<Campo, unknown>,
+): { data: Partial<Record<Campo, number | null>> } | { error: string } {
+  const data: Partial<Record<Campo, number | null>> = {};
+  for (const campo of CAMPOS) {
     const v = body[campo];
     if (v === undefined) continue;
     if (v === null || v === "") {
