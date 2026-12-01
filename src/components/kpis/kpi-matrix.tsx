@@ -228,14 +228,6 @@ function DataRow({
               manual
             </span>
           )}
-          {metric.overridable && onEditManual && (
-            <span
-              className="text-[9px] uppercase tracking-wider text-sky-700 bg-sky-100 px-1 rounded"
-              title="Se calcula solo, pero podés corregir un mes con un valor a mano — click en la celda. Cargar 0 vuelve al cálculo automático."
-            >
-              editable
-            </span>
-          )}
         </div>
         {metric.description && (
           <div className="text-[10px] text-slate-400 truncate max-w-96">
