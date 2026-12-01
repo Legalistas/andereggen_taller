@@ -271,7 +271,6 @@ export async function GET(request: Request) {
 
   // ─── CAJA / FINANZAS (restricted) ─────────────────────────
   let cajaSeries: {
-    facturacion: MonthlySeries;
     facturacionL1: MonthlySeries;
     facturacionL2: MonthlySeries;
     ingresos: MonthlySeries;
@@ -342,13 +341,11 @@ export async function GET(request: Request) {
       }),
     ]);
 
-    const facturacion: NumberSeries = zeros12();
     const facturacionL1: NumberSeries = zeros12();
     const facturacionL2: NumberSeries = zeros12();
     for (const inv of invoices) {
       const m = monthIndexOf(inv.issuedAt);
       const net = netOfIva(Number(inv.amount), inv.line);
-      facturacion[m] += net;
       (inv.line === "LINEA_1" ? facturacionL1 : facturacionL2)[m] += net;
     }
 
@@ -408,7 +405,6 @@ export async function GET(request: Request) {
     }
 
     cajaSeries = {
-      facturacion,
       facturacionL1,
       facturacionL2,
       ingresos,
@@ -477,7 +473,6 @@ export async function GET(request: Request) {
   }
 
   if (cajaSeries) {
-    seriesByKey["caja.facturacion"] = cajaSeries.facturacion;
     seriesByKey["caja.facturacion_l1"] = cajaSeries.facturacionL1;
     seriesByKey["caja.facturacion_l2"] = cajaSeries.facturacionL2;
     seriesByKey["caja.ingresos"] = cajaSeries.ingresos;
@@ -500,6 +495,12 @@ export async function GET(request: Request) {
     if (series && KPI_METRIC_BY_KEY[e.metricKey]?.overridable) {
       series[e.month - 1] = Number(e.value);
     }
+  }
+  // El total facturado sigue a sus líneas, calculadas o corregidas.
+  const l1 = seriesByKey["caja.facturacion_l1"];
+  const l2 = seriesByKey["caja.facturacion_l2"];
+  if (l1 && l2) {
+    seriesByKey["caja.facturacion"] = l1.map((v, i) => (v ?? 0) + (l2[i] ?? 0));
   }
 
   // Filtrar grupos que el user no puede ver.

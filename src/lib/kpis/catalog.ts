@@ -9,8 +9,8 @@
  * Regla del brief: "pocas métricas, bien elegidas y automáticas". Los
  * únicos manuales son los que no se pueden calcular desde el sistema
  * (reclamos del mes y las compras de la planilla sin concepto de egreso).
- * Ingresos por compañía, Repuestos e Insumos son automáticos pero corregibles
- * a mano mes a mes (`overridable`), para cargar las planillas.
+ * Líneas 1 y 2, Ingresos por compañía, Repuestos e Insumos son automáticos
+ * pero corregibles a mano mes a mes (`overridable`), para cargar las planillas.
  *
  * Compañías principales del desglose por seguro (spec pide mínimo 4):
  *   El Norte · Sancor · San Cristóbal · La Segunda
@@ -78,8 +78,7 @@ const CAJA_METRICS: KpiMetric[] = [
   {
     key: "caja.facturacion",
     label: "Facturación del mes",
-    description:
-      "Facturado en el mes, sin IVA: Línea 1 (sin el 21%) + Línea 2.",
+    description: "Facturado en el mes, sin IVA: Línea 1 + Línea 2.",
     type: "currency",
     source: "auto",
   },
@@ -89,6 +88,7 @@ const CAJA_METRICS: KpiMetric[] = [
     description: "Facturas oficiales del mes, descontado el 21% de IVA.",
     type: "currency",
     source: "auto",
+    overridable: true,
   },
   {
     key: "caja.facturacion_l2",
@@ -96,6 +96,7 @@ const CAJA_METRICS: KpiMetric[] = [
     description: "Cobros en efectivo / monotributo del mes (sin IVA).",
     type: "currency",
     source: "auto",
+    overridable: true,
   },
   {
     key: "caja.ingresos",
