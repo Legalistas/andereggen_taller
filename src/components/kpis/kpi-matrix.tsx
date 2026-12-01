@@ -21,6 +21,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { importe } from "@/lib/importe";
 import {
   type KpiGroup,
   type KpiMetric,
@@ -211,7 +212,8 @@ function DataRow({
   const semaphore = vmaSemaphore(vma, { inverted: metric.inverted });
   const accumulated = accumulateSeries(series, metric.type);
 
-  const isEditable = metric.source === "manual" && !!onEditManual;
+  const isEditable =
+    (metric.source === "manual" || !!metric.overridable) && !!onEditManual;
 
   return (
     <tr className="border-t border-slate-100 hover:bg-slate-50/60">
@@ -224,6 +226,14 @@ function DataRow({
               title="Se carga a mano — click en una celda del mes para editar"
             >
               manual
+            </span>
+          )}
+          {metric.overridable && onEditManual && (
+            <span
+              className="text-[9px] uppercase tracking-wider text-sky-700 bg-sky-100 px-1 rounded"
+              title="Se calcula solo, pero podés corregir un mes con un valor a mano — click en la celda. Cargar 0 vuelve al cálculo automático."
+            >
+              editable
             </span>
           )}
         </div>
@@ -333,7 +343,12 @@ function EditableCell({
       await save(0);
       return;
     }
-    const n = Number(trimmed.replace(",", "."));
+    let n = Number.NaN;
+    try {
+      n = importe(trimmed); // acepta "10.140.339,72", "$ 1.500" o "10140339.72"
+    } catch {
+      // inválido: queda NaN y se cancela la edición
+    }
     if (!Number.isFinite(n) || n < 0) {
       setEditing(false);
       return;

@@ -8,6 +8,9 @@
  */
 
 import * as XLSX from "xlsx";
+import { importe } from "./importe";
+
+export { importe };
 
 export type ComprobanteArca = {
   /** Fila del archivo (como la ve Excel), para los mensajes de error. */
@@ -90,20 +93,6 @@ const COLUMNAS = {
 // Formato nuevo: el neto y el IVA vienen además separados por alícuota.
 const NETO_POR_ALICUOTA = /^(imp |importe )?neto gravado iva \d/;
 const IVA_POR_ALICUOTA = /^iva \d/;
-
-/** Importe en formato argentino ("$ 1.234,56", "-", 1234.56) a número. */
-export function importe(v: unknown): number {
-  if (typeof v === "number") return v;
-  const s = String(v ?? "")
-    .replace(/[$\s ]/g, "")
-    .trim();
-  if (s === "" || s === "-") return 0;
-  const n = Number(
-    s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s,
-  );
-  if (!Number.isFinite(n)) throw new Error(`importe inválido "${String(v)}"`);
-  return n;
-}
 
 function fecha(v: unknown): string {
   // En el Excel la fecha llega como número de serie; en el CSV, como texto.

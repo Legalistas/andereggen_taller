@@ -8,7 +8,9 @@
  *
  * Regla del brief: "pocas métricas, bien elegidas y automáticas". Los
  * únicos manuales son los que no se pueden calcular desde el sistema
- * (por ahora: reclamos del mes).
+ * (por ahora: reclamos del mes). Ingresos por compañía es automático pero
+ * corregible a mano mes a mes (`overridable`), para cargar la planilla de
+ * facturación de los meses previos al sistema.
  *
  * Compañías principales del desglose por seguro (spec pide mínimo 4):
  *   El Norte · Sancor · San Cristóbal · La Segunda
@@ -29,6 +31,9 @@ export type KpiMetric = {
   /** Si true, un valor MÁS BAJO es mejor (ej: reclamos, tiempo en taller).
    *  Cambia la lógica del semáforo de VMA. */
   inverted?: boolean;
+  /** Automático, pero corregible a mano por mes: un valor cargado en
+   *  `MonthlyKpiEntry` reemplaza al calculado. Cargar 0 vuelve al automático. */
+  overridable?: boolean;
 };
 
 export type KpiSubGroup = {
@@ -124,18 +129,21 @@ const CAJA_BY_INSURANCE: KpiMetric[] = [
     label: c.label,
     type: "currency",
     source: "auto",
+    overridable: true,
   })),
   {
     key: "caja.ingresos_otras",
     label: "Otras compañías",
     type: "currency",
     source: "auto",
+    overridable: true,
   },
   {
     key: "caja.ingresos_particulares",
     label: "Particulares",
     type: "currency",
     source: "auto",
+    overridable: true,
   },
 ];
 
@@ -328,11 +336,14 @@ export const KPI_GROUPS: KpiGroup[] = [
   },
 ];
 
-/** Solo los manuales — usado para validar `metricKey` en el PUT. */
+/** Los que aceptan un valor cargado a mano (manuales y corregibles) —
+ *  usado para validar `metricKey` en el PUT. */
 export const MANUAL_KPI_KEYS = new Set(
   KPI_GROUPS.flatMap((g) =>
     g.subGroups.flatMap((s) =>
-      s.metrics.filter((m) => m.source === "manual").map((m) => m.key),
+      s.metrics
+        .filter((m) => m.source === "manual" || m.overridable)
+        .map((m) => m.key),
     ),
   ),
 );

@@ -26,6 +26,7 @@ import {
   type InsuranceKey,
   KPI_GROUPS,
   KPI_INSURANCE_COMPANIES,
+  KPI_METRIC_BY_KEY,
   type KpiGroupKey,
   type KpiLeadSource,
   LEAD_SOURCE_NONE,
@@ -481,6 +482,16 @@ export async function GET(request: Request) {
     seriesByKey["caja.ingresos_otras"] = cajaSeries.ingresosBy.otras;
     seriesByKey["caja.ingresos_particulares"] =
       cajaSeries.ingresosBy.particulares;
+  }
+
+  // Correcciones a mano de métricas automáticas (ej: ingresos por compañía
+  // de la planilla de facturación): el valor cargado reemplaza al calculado.
+  // Solo si la serie está en el payload (respeta el grupo restringido).
+  for (const e of manualEntries) {
+    const series = seriesByKey[e.metricKey];
+    if (series && KPI_METRIC_BY_KEY[e.metricKey]?.overridable) {
+      series[e.month - 1] = Number(e.value);
+    }
   }
 
   // Filtrar grupos que el user no puede ver.
