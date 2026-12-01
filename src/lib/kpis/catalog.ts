@@ -8,9 +8,9 @@
  *
  * Regla del brief: "pocas métricas, bien elegidas y automáticas". Los
  * únicos manuales son los que no se pueden calcular desde el sistema
- * (por ahora: reclamos del mes). Ingresos por compañía es automático pero
- * corregible a mano mes a mes (`overridable`), para cargar la planilla de
- * facturación de los meses previos al sistema.
+ * (reclamos del mes y las compras de la planilla sin concepto de egreso).
+ * Ingresos por compañía, Repuestos e Insumos son automáticos pero corregibles
+ * a mano mes a mes (`overridable`), para cargar las planillas.
  *
  * Compañías principales del desglose por seguro (spec pide mínimo 4):
  *   El Norte · Sancor · San Cristóbal · La Segunda
@@ -279,25 +279,41 @@ const PRODUCCION_METRICS: KpiMetric[] = [
   },
 ];
 
+/** Planilla de compras: sin concepto de egreso equivalente → carga manual. */
+const comprasManual = (key: string, label: string): KpiMetric => ({
+  key: `compras.${key}`,
+  label,
+  type: "currency",
+  source: "manual",
+  inverted: true,
+});
+
 const COMPRAS_METRICS: KpiMetric[] = [
+  comprasManual("total", "Compras"),
+  comprasManual("pinturas", "Pinturas"),
   {
     key: "compras.repuestos",
-    label: "Compras de repuestos",
+    label: "Repuestos",
     description:
       "Suma de EGRESOS del mes con concepto = Repuestos (excluye pases).",
     type: "currency",
     source: "auto",
     inverted: true,
+    overridable: true,
   },
   {
     key: "compras.insumos",
-    label: "Compras de insumos",
+    label: "Insumos",
     description:
       "Suma de EGRESOS del mes con concepto = Insumos (excluye pases).",
     type: "currency",
     source: "auto",
     inverted: true,
+    overridable: true,
   },
+  comprasManual("construccion", "Construcción"),
+  comprasManual("sueldos", "Sueldos"),
+  comprasManual("smata", "931 + SMATA"),
 ];
 
 /** Estructura consolidada del tablero — orden de arriba a abajo. */

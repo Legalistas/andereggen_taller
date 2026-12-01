@@ -253,12 +253,20 @@ export async function GET(request: Request) {
     timeCount[i] > 0 ? s / (timeCount[i] as number) : null,
   );
 
-  // Reclamos (manual) — leer del `MonthlyKpiEntry`.
-  const prodReclamos: MonthlySeries = nulls12();
-  for (const e of manualEntries) {
-    if (e.metricKey === "produccion.reclamos") {
-      prodReclamos[e.month - 1] = Number(e.value);
+  // Manuales (reclamos, compras de la planilla…) — leer del `MonthlyKpiEntry`.
+  // Solo los de grupos que este usuario puede ver.
+  const manualSeries: Record<string, MonthlySeries> = {};
+  for (const g of KPI_GROUPS) {
+    if (g.restricted && !canSeeRestricted) continue;
+    for (const s of g.subGroups) {
+      for (const m of s.metrics) {
+        if (m.source === "manual") manualSeries[m.key] = nulls12();
+      }
     }
+  }
+  for (const e of manualEntries) {
+    const series = manualSeries[e.metricKey];
+    if (series) series[e.month - 1] = Number(e.value);
   }
 
   // ─── CAJA / FINANZAS (restricted) ─────────────────────────
@@ -456,7 +464,7 @@ export async function GET(request: Request) {
     "produccion.ingresados": prodIngresados,
     "produccion.entregados": prodEntregados,
     "produccion.tiempo_taller": prodTiempoTaller,
-    "produccion.reclamos": prodReclamos,
+    ...manualSeries,
     "compras.repuestos": comprasRepuestos,
     "compras.insumos": comprasInsumos,
   };
