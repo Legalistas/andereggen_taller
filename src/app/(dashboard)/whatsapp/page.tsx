@@ -19,12 +19,18 @@ export default async function WhatsappPage() {
       </div>
       <Tabs defaultValue="inbox" className="w-full">
         <TabsList>
-          <TabsTrigger value="inbox">Conversaciones</TabsTrigger>
+          {/* Al número escriben desde todas las redes: las consultas van
+              aparte de los avisos automáticos y campañas sin respuesta. */}
+          <TabsTrigger value="inbox">Consultas</TabsTrigger>
+          <TabsTrigger value="auto">Automatizaciones</TabsTrigger>
           <TabsTrigger value="lists">Listas</TabsTrigger>
           <TabsTrigger value="campaigns">Campañas</TabsTrigger>
         </TabsList>
         <TabsContent value="inbox" className="mt-4">
-          <WhatsappInbox />
+          <WhatsappInbox kind="consultas" />
+        </TabsContent>
+        <TabsContent value="auto" className="mt-4">
+          <WhatsappInbox kind="automaticos" />
         </TabsContent>
         <TabsContent value="lists" className="mt-4">
           <ListsPanel />

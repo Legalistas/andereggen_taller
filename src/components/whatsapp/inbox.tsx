@@ -106,7 +106,11 @@ async function postJson(url: string, body: unknown) {
 }
 
 /** Bandeja de WhatsApp: conversaciones a la izquierda, el hilo a la derecha. */
-export function WhatsappInbox() {
+export function WhatsappInbox({
+  kind = "consultas",
+}: {
+  kind?: "consultas" | "automaticos";
+}) {
   const [q, setQ] = useState("");
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -116,11 +120,11 @@ export function WhatsappInbox() {
 
   const loadList = useCallback(async () => {
     const res = await fetch(
-      `/api/whatsapp/conversations?q=${encodeURIComponent(q)}`,
+      `/api/whatsapp/conversations?kind=${kind}&q=${encodeURIComponent(q)}`,
     );
     if (res.ok) setConversations((await res.json()).data ?? []);
     setLoading(false);
-  }, [q]);
+  }, [q, kind]);
 
   useEffect(() => {
     const t = setTimeout(loadList, 300);
@@ -146,16 +150,19 @@ export function WhatsappInbox() {
               onChange={(e) => setQ(e.target.value)}
             />
           </div>
-          <Button
-            size="icon"
-            variant="outline"
-            className="h-9 w-9 shrink-0"
-            title="Nueva conversación"
-            aria-label="Nueva conversación"
-            onClick={() => setCreating(true)}
-          >
-            <MessageCirclePlus className="h-4 w-4" />
-          </Button>
+          {/* Una conversación empezada a mano es una consulta: se crea desde esa pestaña. */}
+          {kind === "consultas" && (
+            <Button
+              size="icon"
+              variant="outline"
+              className="h-9 w-9 shrink-0"
+              title="Nueva conversación"
+              aria-label="Nueva conversación"
+              onClick={() => setCreating(true)}
+            >
+              <MessageCirclePlus className="h-4 w-4" />
+            </Button>
+          )}
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {loading && (
@@ -165,7 +172,9 @@ export function WhatsappInbox() {
           )}
           {!loading && conversations.length === 0 && (
             <li className="p-4 text-center text-xs text-slate-500">
-              No hay conversaciones.
+              {kind === "consultas"
+                ? "No hay consultas."
+                : "No hay avisos automáticos sin respuesta."}
             </li>
           )}
           {conversations.map((c) => (

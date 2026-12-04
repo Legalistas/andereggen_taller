@@ -1,5 +1,5 @@
 /**
- * GET  /api/whatsapp/conversations?q=  — bandeja, por último mensaje.
+ * GET  /api/whatsapp/conversations?q=&kind=consultas|automaticos — bandeja, por último mensaje.
  * POST /api/whatsapp/conversations     — primer mensaje a un número
  *   { phone, name?, templateSid, variables }: sin ventana abierta solo se
  *   puede escribir con una plantilla aprobada.
@@ -19,8 +19,11 @@ import {
 export async function GET(request: Request) {
   const authError = await verifyAuth(request);
   if (authError) return authError;
-  const q = new URL(request.url).searchParams.get("q") ?? undefined;
-  return NextResponse.json({ data: await listConversations(q) });
+  const params = new URL(request.url).searchParams;
+  const kind = params.get("kind") === "automaticos" ? "automaticos" : "consultas";
+  return NextResponse.json({
+    data: await listConversations(params.get("q") ?? undefined, kind),
+  });
 }
 
 export async function POST(request: Request) {

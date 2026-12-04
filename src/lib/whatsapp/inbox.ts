@@ -79,14 +79,31 @@ export async function saveStatus(
 
 const PREVIEW = 140;
 
+export type ConversationKind = "consultas" | "automaticos";
+
+/**
+ * Consulta = el contacto escribió alguna vez o alguien del taller le escribió
+ * a mano. El resto solo recibió avisos automáticos o campañas (sin sentById).
+ */
+const CONSULTA: Prisma.WhatsappContactWhereInput = {
+  OR: [
+    { lastInboundAt: { not: null } },
+    { messages: { some: { sentById: { not: null } } } },
+  ],
+};
+
 /** Conversaciones por último mensaje; busca por nombre, número o texto. */
-export async function listConversations(q?: string) {
+export async function listConversations(
+  q?: string,
+  kind: ConversationKind = "consultas",
+) {
   const term = q?.trim();
   const digits = term?.replace(/\D/g, "");
   const contacts = await prisma.whatsappContact.findMany({
     where: {
       // Un contacto de agenda sin mensajes no es una conversación.
       messages: { some: {} },
+      AND: [kind === "consultas" ? CONSULTA : { NOT: CONSULTA }],
       ...(term
         ? {
             OR: [
